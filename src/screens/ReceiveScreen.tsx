@@ -20,7 +20,7 @@ const ReceiveScreen: FC = () => {
   const {startServer, server, isConnected} = useTCP();
   const [qrValue, setQRValue] = useState('');
   const [isScannerVisible, setIsScannerVisible] = useState(false);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const setupServer = async () => {
     const deviceName = await DeviceInfo.getDeviceName();

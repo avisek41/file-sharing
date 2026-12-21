@@ -15,11 +15,7 @@ const HomeHeader = () => {
       start={{x: 0, y: 0}}
       end={{x: 1, y: 1}}
       style={homeHeaderStyles.mainContainer}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="transparent"
-        translucent
-      />
+      <StatusBar barStyle="light-content" />
       <SafeAreaView />
 
       <View style={homeHeaderStyles.container}>

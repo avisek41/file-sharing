@@ -3,6 +3,13 @@ module.exports = {
       ios: {},
       android: {},
     },
+    dependencies: {
+      "react-native-vision-camera-barcode-scanner": {
+        platforms: {
+          ios: null,
+        },
+      },
+    },
     "react-native-vector-icons": {
       platforms: {
         ios: null,

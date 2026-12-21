@@ -49,7 +49,7 @@ const SendScreen: FC = () => {
       console.log('Listening for nearby devices...');
     });
 
-    server.on('message', (msg, rinfo) => {
+    (server as any).on('message', (msg: any, rinfo: any) => {
       const [connectionData, otherDevice] = msg
         ?.toString()
         ?.replace('tcp://', '')

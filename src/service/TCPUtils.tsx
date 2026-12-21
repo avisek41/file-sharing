@@ -35,7 +35,7 @@ export const receiveFileAck = async (
   }
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 10));
+    await new Promise<void>(resolve => setTimeout(resolve, 10));
     console.log('FILE RECEIVED 🗳️');
     socket.write(JSON.stringify({event: 'send_chunk_ack', chunkNo: 0}));
     console.log('REQUESTED FOR FIRST CHUNK 🔵');
@@ -65,7 +65,7 @@ export const sendChunkAck = async (
   const totalChunks = currentChunkSet?.totalChunks;
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 10));
+    await new Promise<void>(resolve => setTimeout(resolve, 10));
     socket.write(
       JSON.stringify({
         event: 'receive_chunk_ack',
@@ -137,7 +137,7 @@ export const receiveChunkAck = async (
   }
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 10));
+    await new Promise<void>(resolve => setTimeout(resolve, 10));
     console.log('REQUESTED FOR NEXT CHUNK ⬇', chunkNo + 1);
     socket.write(
       JSON.stringify({event: 'send_chunk_ack', chunkNo: chunkNo + 1}),

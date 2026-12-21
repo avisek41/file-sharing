@@ -1,5 +1,5 @@
 import {View, Modal, ActivityIndicator, Image} from 'react-native';
-import React, {FC, useEffect, useMemo, useState} from 'react';
+import React, {FC, useEffect, useState} from 'react';
 import {modalStyles} from '../../styles/modalStyles';
 import Animated, {
   Easing,
@@ -12,7 +12,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import CustomText from '../global/CustomText';
 import {TouchableOpacity} from 'react-native';
 import Icon from '../global/Icon';
-import {Camera, CodeScanner, useCameraDevice} from 'react-native-vision-camera';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+} from 'react-native-vision-camera';
+import {useQRScannerOutput} from './useQRScannerOutput';
 import {useTCP} from '../../service/TCPProvider';
 import {navigate} from '../../utils/NavigationUtil';
 
@@ -26,8 +31,8 @@ const QRScannerModal: FC<ModalProps> = ({visible, onClose}) => {
 
   const [loading, setLoading] = useState(true);
   const [codeFound, setCodeFound] = useState(false);
-  const [hasPermission, setHasPermission] = useState(false);
-  const device = useCameraDevice('back') as any;
+  const {hasPermission, requestPermission} = useCameraPermission();
+  const device = useCameraDevice('back');
   const shimmerTranslateX = useSharedValue(-300);
 
   const shimmerStyle = useAnimatedStyle(() => ({
@@ -36,8 +41,9 @@ const QRScannerModal: FC<ModalProps> = ({visible, onClose}) => {
 
   useEffect(() => {
     const checkPermission = async () => {
-      const cameraPermission = await Camera.requestCameraPermission();
-      setHasPermission(cameraPermission === 'granted');
+      if (!hasPermission) {
+        await requestPermission();
+      }
     };
 
     checkPermission();
@@ -47,7 +53,7 @@ const QRScannerModal: FC<ModalProps> = ({visible, onClose}) => {
       const timer = setTimeout(() => setLoading(false), 400);
       return () => clearTimeout(timer);
     }
-  }, [visible]);
+  }, [visible, hasPermission, requestPermission]);
 
   useEffect(() => {
     shimmerTranslateX.value = withRepeat(
@@ -64,24 +70,14 @@ const QRScannerModal: FC<ModalProps> = ({visible, onClose}) => {
     connectToServer(host, parseInt(port, 10), deviceName);
   };
 
-  const codeScanner = useMemo<CodeScanner>(
-    () => ({
-      codeTypes: ['qr', 'codabar'],
-      onCodeScanned: codes => {
-        if (codeFound) {
-          return;
-        }
-        console.log(`Scanned ${codes?.length} codes!`);
-        if (codes?.length > 0) {
-          const scannedData = codes[0].value;
-          console.log(scannedData);
-          setCodeFound(true);
-          handleScan(scannedData);
-        }
-      },
-    }),
-    [codeFound],
-  );
+  const barcodeScannerOutput = useQRScannerOutput(scannedData => {
+    if (codeFound) {
+      return;
+    }
+    console.log(scannedData);
+    setCodeFound(true);
+    handleScan(scannedData);
+  });
 
   useEffect(() => {
     if (isConnected) {
@@ -125,7 +121,7 @@ const QRScannerModal: FC<ModalProps> = ({visible, onClose}) => {
                     style={modalStyles.camera}
                     isActive={visible}
                     device={device}
-                    codeScanner={codeScanner}
+                    outputs={[barcodeScannerOutput]}
                   />
                 </View>
               )}

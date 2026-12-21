@@ -283,11 +283,7 @@ const ReceivedFileScreen: FC = () => {
       style={sendStyles.container}
       start={{x: 0, y: 1}}
       end={{x: 0, y: 0}}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="transparent"
-        translucent
-      />
+      <StatusBar barStyle="dark-content" />
       <SafeAreaView />
 
       <View style={[sendStyles.mainContainer, {paddingTop: statusBarHeight + 6}]}>
