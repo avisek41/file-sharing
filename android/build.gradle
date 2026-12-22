@@ -19,3 +19,22 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { subproject ->
+    def ensureCompileSdk = { Project p ->
+        if (p.plugins.hasPlugin("com.android.library")) {
+            def androidExt = p.extensions.findByName("android")
+            if (androidExt != null && androidExt.hasProperty("compileSdk")) {
+                def currentSdk = androidExt.compileSdk
+                if (currentSdk == null || currentSdk < rootProject.ext.compileSdkVersion) {
+                    androidExt.compileSdk = rootProject.ext.compileSdkVersion
+                }
+            }
+        }
+    }
+    if (subproject.state.executed) {
+        ensureCompileSdk(subproject)
+    } else {
+        subproject.afterEvaluate { ensureCompileSdk(subproject) }
+    }
+}
